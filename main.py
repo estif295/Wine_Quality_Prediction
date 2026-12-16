@@ -1,15 +1,19 @@
 
 import pandas as pd
-from sklearn.model_selection import train_test_split
 
-# Load cleaned dataset
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+
+# 1. Load cleaned dataset
 df = pd.read_csv("cleaned_wine_quality.csv")
 
-# Separate input features and target
+# 2. Separate input and target
 X = df.drop("quality", axis=1)
 y = df["quality"]
 
-# Split dataset: 80% training, 20% testing
+# 3. Split dataset
 X_train, X_test, y_train, y_test = train_test_split(
     X,
     y,
@@ -17,17 +21,30 @@ X_train, X_test, y_train, y_test = train_test_split(
     random_state=42
 )
 
-# Display results
-print("--- DATASET SPLITTING RESULTS ---")
+# 4. Create Linear Regression model
+model = make_pipeline(
+    StandardScaler(),
+    LinearRegression()
+)
 
-print("Total records:", len(df))
+# 5. Train the model
+model.fit(X_train, y_train)
 
-print("\nTraining data:")
-print("X_train:", X_train.shape)
-print("y_train:", y_train.shape)
+print("--- LINEAR REGRESSION TRAINING ---")
+print("Model trained successfully!")
 
-print("\nTesting data:")
-print("X_test:", X_test.shape)
-print("y_test:", y_test.shape)
+# 6. Predict quality using testing data
+predictions = model.predict(X_test)
 
-print("\nDataset splitting completed successfully!")
+# 7. Display sample predictions
+print("\n--- SAMPLE PREDICTIONS ---")
+
+results = pd.DataFrame({
+    "Actual Quality": y_test.iloc[:10].values,
+    "Predicted Quality": predictions[:10].round(2)
+})
+
+print(results)
+
+print("\nTraining records:", len(X_train))
+print("Testing records:", len(X_test))
