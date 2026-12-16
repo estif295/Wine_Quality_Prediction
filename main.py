@@ -2,7 +2,9 @@
 import pandas as pd
 
 from sklearn.model_selection import train_test_split
-from sklearn.ensemble import RandomForestRegressor
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVR
 from sklearn.metrics import (
     mean_absolute_error,
     mean_squared_error,
@@ -23,12 +25,10 @@ X_train, X_test, y_train, y_test = train_test_split(
     random_state=42
 )
 
-# 4. Create Random Forest model
-model = RandomForestRegressor(
-    n_estimators=100,
-    max_depth=10,
-    random_state=42,
-    n_jobs=-1
+# 4. Create SVR model
+model = make_pipeline(
+    StandardScaler(),
+    SVR(kernel="rbf")
 )
 
 # 5. Train model
@@ -44,11 +44,11 @@ rmse = mse ** 0.5
 r2 = r2_score(y_test, predictions)
 
 # 8. Display results
-print("\n--- RANDOM FOREST REGRESSION EVALUATION ---")
+print("\n--- SUPPORT VECTOR REGRESSION EVALUATION ---")
 
 print("MAE:", round(mae, 4))
 print("MSE:", round(mse, 4))
 print("RMSE:", round(rmse, 4))
 print("R2 Score:", round(r2, 4))
 
-print("\nRandom Forest training completed!")
+print("\nSVR training completed!")
