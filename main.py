@@ -2,7 +2,7 @@
 import pandas as pd
 
 from sklearn.model_selection import train_test_split
-from sklearn.tree import DecisionTreeRegressor
+from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import (
     mean_absolute_error,
     mean_squared_error,
@@ -23,10 +23,12 @@ X_train, X_test, y_train, y_test = train_test_split(
     random_state=42
 )
 
-# 4. Create Decision Tree model
-model = DecisionTreeRegressor(
-    max_depth=5,
-    random_state=42
+# 4. Create Random Forest model
+model = RandomForestRegressor(
+    n_estimators=100,
+    max_depth=10,
+    random_state=42,
+    n_jobs=-1
 )
 
 # 5. Train model
@@ -42,11 +44,11 @@ rmse = mse ** 0.5
 r2 = r2_score(y_test, predictions)
 
 # 8. Display results
-print("\n--- DECISION TREE REGRESSION EVALUATION ---")
+print("\n--- RANDOM FOREST REGRESSION EVALUATION ---")
 
 print("MAE:", round(mae, 4))
 print("MSE:", round(mse, 4))
 print("RMSE:", round(rmse, 4))
 print("R2 Score:", round(r2, 4))
 
-print("\nDecision Tree training completed!")
+print("\nRandom Forest training completed!")
