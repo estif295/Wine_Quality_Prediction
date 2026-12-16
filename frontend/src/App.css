@@ -1,7 +1,10 @@
 
 /* =====================================================
    WINESENSE — PREMIUM WINE QUALITY PREDICTION WEBSITE
+   RED WINE + WHITE WINE THEMES
    ===================================================== */
+
+/* ================= THEME VARIABLES ================= */
 
 :root {
   --wine-dark: #16090d;
@@ -13,7 +16,7 @@
   --wine-muted: #bca99b;
 }
 
-/* ================= BACKGROUND ================= */
+/* ================= MAIN BACKGROUND ================= */
 
 .wine-page {
   min-height: 100vh;
@@ -22,6 +25,27 @@
   isolation: isolate;
   color: var(--wine-text);
   background-color: var(--wine-dark);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  transition: color 0.35s ease, background-color 0.35s ease;
+}
+
+/* ================= RED WINE THEME ================= */
+
+.wine-page.red-theme {
+  --wine-dark: #16090d;
+  --wine-panel: #2b0f19;
+  --wine-red: #8f2640;
+  --wine-gold: #e4bd7c;
+  --wine-gold-light: #f0d19a;
+  --wine-text: #fff8ed;
+  --wine-muted: #bca99b;
+
+  color: #fff8ed;
+  background-color: #16090d;
+
   background-image:
     linear-gradient(
       90deg,
@@ -34,18 +58,46 @@
       rgba(14, 4, 9, 0.85),
       transparent 55%
     ),
-    url("/images/winesense-vineyard.png");
-  background-position: center;
-  background-size: cover;
-  background-repeat: no-repeat;
-  background-attachment: fixed;
+    url("/images/red-wine-bg.png");
 }
+
+/* ================= WHITE WINE THEME ================= */
+
+.wine-page.white-theme {
+  --wine-dark: #f5eddf;
+  --wine-panel: #fffaf0;
+  --wine-red: #b78a4c;
+  --wine-gold: #bd9255;
+  --wine-gold-light: #e4c58e;
+  --wine-text: #493728;
+  --wine-muted: #806c56;
+
+  color: #493728;
+  background-color: #f5eddf;
+
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(255, 248, 234, 0.78) 0%,
+      rgba(255, 250, 239, 0.60) 48%,
+      rgba(255, 248, 234, 0.78) 100%
+    ),
+    linear-gradient(
+      0deg,
+      rgba(246, 235, 215, 0.72),
+      transparent 55%
+    ),
+    url("/images/white-wine-bg.png");
+}
+
+/* ================= BACKGROUND OVERLAY ================= */
 
 .background-overlay {
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
+
   background:
     radial-gradient(
       circle at 15% 30%,
@@ -55,6 +107,20 @@
     radial-gradient(
       circle at 85% 70%,
       rgba(197, 145, 67, 0.14),
+      transparent 32%
+    );
+}
+
+.white-theme .background-overlay {
+  background:
+    radial-gradient(
+      circle at 15% 30%,
+      rgba(218, 184, 124, 0.12),
+      transparent 35%
+    ),
+    radial-gradient(
+      circle at 85% 70%,
+      rgba(255, 248, 225, 0.2),
       transparent 32%
     );
 }
@@ -220,18 +286,22 @@
   padding: 30px;
   border: 1px solid rgba(238, 206, 162, 0.32);
   border-radius: 24px;
+
   background: linear-gradient(
     145deg,
     rgba(43, 15, 25, 0.92),
     rgba(24, 9, 17, 0.95)
   );
+
   box-shadow:
     0 30px 90px rgba(0, 0, 0, 0.48),
     inset 0 1px 0 rgba(255, 255, 255, 0.1),
     0 0 45px rgba(142, 52, 70, 0.16);
+
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
   transform-style: preserve-3d;
+
   animation:
     cardAppear 0.9s ease both,
     cardFloat 7s ease-in-out 1s infinite;
@@ -363,6 +433,7 @@
   border: 1px solid rgba(235, 211, 180, 0.12);
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.035);
+
   transition:
     border-color 0.25s,
     background 0.25s,
@@ -472,6 +543,7 @@
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
+
   transition:
     transform 0.2s,
     box-shadow 0.2s,
@@ -499,12 +571,14 @@
   flex: 1;
   border: 1px solid #e2bb7b;
   color: #28130f;
+
   background: linear-gradient(
     110deg,
     #d8a965,
     #f0d19a,
     #c18a4f
   );
+
   background-size: 200% 100%;
   box-shadow: 0 8px 25px rgba(196, 145, 76, 0.25);
 }
@@ -552,11 +626,13 @@
   overflow: hidden;
   border: 1px solid rgba(226, 189, 124, 0.45);
   border-radius: 13px;
+
   background: linear-gradient(
     110deg,
     rgba(126, 65, 46, 0.35),
     rgba(185, 133, 70, 0.12)
   );
+
   animation: resultReveal 0.45s ease both;
 }
 
@@ -679,12 +755,14 @@
   margin: -2px;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 50%;
+
   background: radial-gradient(
     circle at 30% 25%,
     #a75b78,
     #4b142d 65%,
     #230817
   );
+
   box-shadow:
     inset -3px -4px 6px rgba(0, 0, 0, 0.25),
     inset 2px 2px 4px rgba(255, 255, 255, 0.1);
@@ -736,6 +814,308 @@
 .loading-spinner,
 .button-spinner {
   animation: spin 1s linear infinite;
+}
+
+/* =====================================================
+   WHITE WINE — COMPLETE COLOR OVERRIDES
+   ===================================================== */
+
+/* Navigation */
+
+.white-theme .topbar {
+  border-bottom-color: rgba(112, 83, 49, 0.22);
+}
+
+.white-theme .brand {
+  color: #493728;
+}
+
+.white-theme .brand-icon {
+  color: #ad8147;
+  border-color: #c6a46c;
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 0 25px rgba(174, 137, 78, 0.15);
+}
+
+.white-theme .brand small {
+  color: #9c7848;
+}
+
+.white-theme .topbar-status {
+  color: #79664e;
+}
+
+/* Hero text */
+
+.white-theme .eyebrow {
+  color: #a77d42;
+}
+
+.white-theme .hero-copy h1 {
+  color: #493728;
+}
+
+.white-theme .hero-copy h1 span {
+  color: #b38b50;
+}
+
+.white-theme .hero-copy > p {
+  color: #6d5b47;
+}
+
+.white-theme .hero-points span {
+  color: #725f49;
+}
+
+.white-theme .hero-points svg {
+  color: #b58a4c;
+}
+
+.white-theme .hero-note {
+  color: #a77d42;
+}
+
+/* Prediction form */
+
+.white-theme .form-card {
+  border-color: rgba(172, 132, 76, 0.38);
+
+  background: linear-gradient(
+    145deg,
+    rgba(255, 251, 241, 0.95),
+    rgba(245, 235, 216, 0.96)
+  );
+
+  box-shadow:
+    0 30px 90px rgba(91, 66, 34, 0.20),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 0 45px rgba(183, 145, 83, 0.12);
+}
+
+.white-theme .form-heading {
+  border-bottom-color: rgba(151, 112, 57, 0.20);
+}
+
+.white-theme .section-kicker {
+  color: #a77c42;
+}
+
+.white-theme .form-heading h2 {
+  color: #493728;
+}
+
+.white-theme .form-heading p {
+  color: #806c56;
+}
+
+.white-theme .form-heading-icon {
+  color: #ad8147;
+  border-color: rgba(172, 132, 76, 0.38);
+  background: rgba(196, 161, 105, 0.12);
+}
+
+/* Wine type selector */
+
+.white-theme .field-label {
+  color: #886a43;
+}
+
+.white-theme .wine-type-button {
+  color: #78654e;
+  border-color: rgba(157, 119, 67, 0.28);
+  background: rgba(255, 255, 255, 0.48);
+}
+
+.white-theme .wine-type-button:hover {
+  color: #493728;
+  border-color: #bd9255;
+  background: rgba(224, 199, 153, 0.25);
+}
+
+.white-theme .wine-type-button.selected {
+  color: #493728;
+  border-color: #b78a4c;
+  background: rgba(206, 170, 111, 0.25);
+  box-shadow: inset 0 0 15px rgba(183, 138, 76, 0.08);
+}
+
+.white-theme .wine-type-button svg {
+  color: #a77d42;
+}
+
+/* Input cards */
+
+.white-theme .input-card {
+  border-color: rgba(157, 119, 67, 0.22);
+  background: rgba(255, 255, 255, 0.47);
+}
+
+.white-theme .input-card:hover {
+  border-color: rgba(183, 138, 76, 0.60);
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 12px 25px rgba(111, 82, 43, 0.12);
+}
+
+.white-theme .input-label-row label {
+  color: #57432e;
+}
+
+.white-theme .input-icon {
+  color: #a77d42;
+}
+
+.white-theme .input-number {
+  color: #a88a60;
+}
+
+.white-theme .input-description {
+  color: #8d7960;
+}
+
+/* Number input */
+
+.white-theme .number-input {
+  color: #493728;
+  border-color: rgba(157, 119, 67, 0.35);
+  background: rgba(255, 255, 255, 0.85);
+  color-scheme: light;
+}
+
+.white-theme .number-input:focus {
+  border-color: #b78a4c;
+  box-shadow: 0 0 0 2px rgba(183, 138, 76, 0.18);
+}
+
+.white-theme .range-input {
+  accent-color: #b78a4c;
+}
+
+.white-theme .range-labels {
+  color: #8c785e;
+}
+
+/* Buttons */
+
+.white-theme .reset-button {
+  color: #71583b;
+  border-color: rgba(157, 119, 67, 0.40);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.white-theme .reset-button:hover {
+  border-color: #b78a4c;
+  background: rgba(226, 204, 166, 0.35);
+}
+
+.white-theme .predict-button {
+  color: #493728;
+  border-color: #c29a5d;
+
+  background: linear-gradient(
+    110deg,
+    #d8bd8e,
+    #f5e3bd,
+    #c49a5c
+  );
+
+  background-size: 200% 100%;
+  box-shadow: 0 8px 25px rgba(160, 121, 62, 0.20);
+}
+
+.white-theme .predict-button:hover {
+  box-shadow: 0 10px 30px rgba(160, 121, 62, 0.32);
+}
+
+/* Error messages */
+
+.white-theme .error-message {
+  border-color: rgba(180, 70, 70, 0.28);
+  color: #9d3434;
+  background: rgba(255, 224, 220, 0.75);
+}
+
+/* Prediction result */
+
+.white-theme .result-panel {
+  border-color: rgba(172, 132, 76, 0.48);
+
+  background: linear-gradient(
+    110deg,
+    rgba(229, 205, 163, 0.58),
+    rgba(255, 250, 235, 0.82)
+  );
+}
+
+.white-theme .result-icon {
+  color: #a77d42;
+  background: rgba(190, 151, 91, 0.18);
+}
+
+.white-theme .result-copy strong {
+  color: #8c6638;
+}
+
+.white-theme .result-copy strong small {
+  color: #8b765d;
+}
+
+.white-theme .result-copy p {
+  color: #77634c;
+}
+
+.white-theme .result-sparkle {
+  color: #b78a4c;
+}
+
+/* Footer */
+
+.white-theme .card-footer {
+  color: #806c56;
+  border-top-color: rgba(151, 112, 57, 0.22);
+}
+
+.white-theme .page-footer {
+  color: rgba(86, 66, 44, 0.75);
+}
+
+/* Ambient lights */
+
+.white-theme .ambient-one {
+  background: rgba(207, 174, 118, 0.20);
+}
+
+.white-theme .ambient-two {
+  background: rgba(235, 213, 166, 0.25);
+}
+
+/* Grapes */
+
+.white-theme .grape-decoration {
+  opacity: 0.25;
+}
+
+.white-theme .grape-decoration span {
+  background: radial-gradient(
+    circle at 30% 25%,
+    #e7d5a9,
+    #b9a16f 65%,
+    #85704b
+  );
+}
+
+/* Loading screen */
+
+.white-theme .loading-screen {
+  color: #493728;
+  background: #f5eddf;
+}
+
+.white-theme .loading-content > svg:first-child {
+  color: #b78a4c;
+}
+
+.white-theme .loading-content p {
+  color: #806c56;
 }
 
 /* ================= ANIMATIONS ================= */
