@@ -1,3 +1,4 @@
+from pathlib import Path
 
 import pandas as pd
 
@@ -12,7 +13,7 @@ from sklearn.metrics import (
 )
 
 # 1. Load cleaned dataset
-df = pd.read_csv("cleaned_wine_quality.csv")
+df = pd.read_csv(Path(__file__).resolve().parents[2] / "backend" / "dataset" / "cleaned_wine_quality.csv")
 
 # 2. Separate input and target
 X = df.drop("quality", axis=1)
@@ -66,7 +67,7 @@ from sklearn.metrics import (
 )
 
 # 1. Load cleaned dataset
-df = pd.read_csv("cleaned_wine_quality.csv")
+df = pd.read_csv(Path(__file__).resolve().parents[2] / "backend" / "dataset" / "cleaned_wine_quality.csv")
 
 # 2. Separate input and target
 X = df.drop("quality", axis=1)
@@ -106,3 +107,4 @@ print("RMSE:", round(rmse, 4))
 print("R2 Score:", round(r2, 4))
 
 print("\nKNN training completed!")
+

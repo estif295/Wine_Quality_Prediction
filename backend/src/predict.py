@@ -1,10 +1,11 @@
+from pathlib import Path
 
 import joblib
 import pandas as pd
 
 # 1. Load trained model and cleaned dataset
-model = joblib.load("wine_quality_model.pkl")
-df = pd.read_csv("cleaned_wine_quality.csv")
+model = joblib.load(Path(__file__).resolve().parents[2] / "backend" / "models" / "wine_quality_model.pkl")
+df = pd.read_csv(Path(__file__).resolve().parents[2] / "backend" / "dataset" / "cleaned_wine_quality.csv")
 
 print("\n===== WINE QUALITY PREDICTION =====")
 
@@ -66,3 +67,4 @@ prediction = model.predict(wine)
 print("\n===== PREDICTION RESULT =====")
 print("Predicted wine quality:", round(prediction[0], 2))
 print("\nPrediction completed successfully!")
+
