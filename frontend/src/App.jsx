@@ -2,39 +2,85 @@
 import { useEffect, useState } from "react";
 import {
   Wine,
-  FlaskConical,
   RotateCcw,
   Sparkles,
+  FlaskConical,
+  Droplets,
+  Activity,
   LoaderCircle,
-  AlertCircle,
   CheckCircle2,
+  AlertCircle,
+  Grape,
 } from "lucide-react";
 import "./App.css";
 
 const API_URL = "http://127.0.0.1:5000";
 
-const LABELS = {
-  fixed_acidity: "Fixed Acidity",
-  volatile_acidity: "Volatile Acidity",
-  citric_acid: "Citric Acid",
-  residual_sugar: "Residual Sugar",
-  chlorides: "Chlorides",
-  free_sulfur_dioxide: "Free Sulfur Dioxide",
-  total_sulfur_dioxide: "Total Sulfur Dioxide",
-  density: "Density",
-  pH: "pH Level",
-  sulphates: "Sulphates",
-  alcohol: "Alcohol",
-  color: "Wine Color",
+const featureInfo = {
+  fixed_acidity: {
+    label: "Fixed Acidity",
+    description: "Wine's non-volatile acids",
+    icon: FlaskConical,
+  },
+  volatile_acidity: {
+    label: "Volatile Acidity",
+    description: "Acetic acid level",
+    icon: Activity,
+  },
+  citric_acid: {
+    label: "Citric Acid",
+    description: "Freshness and flavor",
+    icon: Droplets,
+  },
+  residual_sugar: {
+    label: "Residual Sugar",
+    description: "Remaining natural sugar",
+    icon: Sparkles,
+  },
+  chlorides: {
+    label: "Chlorides",
+    description: "Salt concentration",
+    icon: FlaskConical,
+  },
+  free_sulfur_dioxide: {
+    label: "Free Sulfur Dioxide",
+    description: "Free SO₂ concentration",
+    icon: Activity,
+  },
+  total_sulfur_dioxide: {
+    label: "Total Sulfur Dioxide",
+    description: "Total SO₂ concentration",
+    icon: Activity,
+  },
+  density: {
+    label: "Density",
+    description: "Wine density",
+    icon: Droplets,
+  },
+  pH: {
+    label: "pH Level",
+    description: "Acidity or alkalinity",
+    icon: FlaskConical,
+  },
+  sulphates: {
+    label: "Sulphates",
+    description: "Sulphate concentration",
+    icon: Sparkles,
+  },
+  alcohol: {
+    label: "Alcohol",
+    description: "Alcohol percentage",
+    icon: Wine,
+  },
 };
 
 function App() {
   const [features, setFeatures] = useState({});
   const [values, setValues] = useState({});
-  const [loading, setLoading] = useState(true);
-  const [predicting, setPredicting] = useState(false);
-  const [error, setError] = useState("");
   const [result, setResult] = useState(null);
+  const [error, setError] = useState("");
+  const [loadingFeatures, setLoadingFeatures] = useState(true);
+  const [predicting, setPredicting] = useState(false);
 
   useEffect(() => {
     async function loadFeatures() {
@@ -46,79 +92,78 @@ function App() {
           throw new Error(data.error || "Could not load input ranges.");
         }
 
-        setFeatures(data.features);
-
+        const ranges = data.features || {};
         const initialValues = {};
 
-        Object.entries(data.features).forEach(([name, range]) => {
-          initialValues[name] =
-            name === "color"
-              ? 0
-              : Number(((range.min + range.max) / 2).toFixed(2));
+        Object.entries(ranges).forEach(([key, range]) => {
+          if (key === "color") {
+            initialValues[key] = 0;
+          } else {
+            initialValues[key] = Number(
+              ((Number(range.min) + Number(range.max)) / 2).toFixed(3)
+            );
+          }
         });
 
+        setFeatures(ranges);
         setValues(initialValues);
       } catch (err) {
         setError(
-          "Cannot connect to the backend. Make sure Flask is running on port 5000."
+          "Unable to connect to the prediction server. Make sure the Flask backend is running on port 5000."
         );
       } finally {
-        setLoading(false);
+        setLoadingFeatures(false);
       }
     }
 
     loadFeatures();
   }, []);
 
-  function handleChange(name, value) {
+  function updateValue(key, value) {
     setValues((previous) => ({
       ...previous,
-      [name]: value,
+      [key]: value,
     }));
-
     setResult(null);
     setError("");
   }
 
-  function handleReset() {
-    const initialValues = {};
+  function resetForm() {
+    const resetValues = {};
 
-    Object.entries(features).forEach(([name, range]) => {
-      initialValues[name] =
-        name === "color"
+    Object.entries(features).forEach(([key, range]) => {
+      resetValues[key] =
+        key === "color"
           ? 0
-          : Number(((range.min + range.max) / 2).toFixed(2));
+          : Number(
+              ((Number(range.min) + Number(range.max)) / 2).toFixed(3)
+            );
     });
 
-    setValues(initialValues);
+    setValues(resetValues);
     setResult(null);
     setError("");
   }
 
   async function handlePredict(event) {
     event.preventDefault();
-
     setError("");
     setResult(null);
-
-    for (const name of Object.keys(features)) {
-      const value = Number(values[name]);
-
-      if (!Number.isFinite(value)) {
-        setError(`Please enter a valid value for ${LABELS[name] || name}.`);
-        return;
-      }
-    }
-
     setPredicting(true);
 
     try {
+      const payload = {};
+
+      Object.entries(values).forEach(([key, value]) => {
+        payload[key] = Number(value);
+      });
+
       const response = await fetch(`${API_URL}/api/predict`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(values),
+        body: JSON.stringify(payload),
       });
 
       const data = await response.json();
@@ -129,206 +174,263 @@ function App() {
 
       setResult(data.predicted_quality);
     } catch (err) {
-      setError(err.message || "Unable to get prediction.");
+      setError(err.message || "Something went wrong. Please try again.");
     } finally {
       setPredicting(false);
     }
   }
 
-  if (loading) {
+  function formatRange(value) {
+    return Number(value).toFixed(2);
+  }
+
+  if (loadingFeatures) {
     return (
-      <div className="loading-screen">
-        <LoaderCircle className="spin" size={38} />
-        <p>Loading wine prediction system...</p>
-      </div>
+      <main className="loading-screen">
+        <div className="loading-content">
+          <Wine size={48} />
+          <LoaderCircle className="loading-spinner" size={28} />
+          <h2>Preparing WineSense</h2>
+          <p>Connecting to the wine quality prediction model...</p>
+        </div>
+      </main>
     );
   }
 
   return (
-    <main className="app">
-      <header className="topbar">
-        <div className="brand">
-          <div className="brand-icon">
-            <Wine size={25} />
+    <main className="wine-page">
+      <div className="background-overlay" />
+
+      <div className="ambient-light ambient-one" />
+      <div className="ambient-light ambient-two" />
+
+      <div className="grape-decoration grape-one">
+        {Array.from({ length: 9 }).map((_, index) => (
+          <span key={index} />
+        ))}
+      </div>
+
+      <div className="grape-decoration grape-two">
+        {Array.from({ length: 7 }).map((_, index) => (
+          <span key={index} />
+        ))}
+      </div>
+
+      <div className="wine-layout">
+        <header className="topbar">
+          <a className="brand" href="#home">
+            <span className="brand-icon">
+              <Wine size={25} />
+            </span>
+            <span>
+              <strong>WineSense</strong>
+              <small>QUALITY INTELLIGENCE</small>
+            </span>
+          </a>
+
+          <div className="topbar-status">
+            <span className="status-dot" />
+            AI PREDICTION SYSTEM
           </div>
-          <div>
-            <h2>WineSense</h2>
-            <span>Wine Quality Prediction</span>
-          </div>
-        </div>
+        </header>
 
-        <div className="status">
-          <span className="status-dot"></span>
-          Prediction System
-        </div>
-      </header>
+        <section className="hero-section" id="home">
+          <div className="hero-copy">
+            <div className="eyebrow">
+              <Sparkles size={15} />
+              INTELLIGENT WINE ANALYSIS
+            </div>
 
-      <section className="hero">
-        <div className="hero-text">
-          <span className="eyebrow">
-            <Sparkles size={15} /> MACHINE LEARNING PROJECT
-          </span>
+            <h1>
+              Discover the
+              <br />
+              <span>Quality Within.</span>
+            </h1>
 
-          <h1>
-            Discover Your Wine's
-            <span> Quality</span>
-          </h1>
+            <p>
+              Explore the science behind every bottle. Enter the wine's
+              chemical properties and let our machine learning model estimate
+              its quality.
+            </p>
 
-          <p>
-            Enter the chemical properties of your wine. Our Random Forest
-            machine learning model will estimate its quality.
-          </p>
-        </div>
+            <div className="hero-points">
+              <span><CheckCircle2 size={16} /> 12 Wine Features</span>
+              <span><CheckCircle2 size={16} /> Random Forest Model</span>
+            </div>
 
-        <div className="hero-icon">
-          <Wine size={100} strokeWidth={1.1} />
-        </div>
-      </section>
-
-      <section className="content">
-        <div className="form-heading">
-          <div>
-            <h2>Wine Properties</h2>
-            <p>Enter all 12 features to predict wine quality.</p>
+            <div className="hero-note">
+              <Grape size={19} />
+              <span>Where chemistry meets craftsmanship.</span>
+            </div>
           </div>
 
-          <span className="feature-count">
-            {Object.keys(features).length} FEATURES
-          </span>
-        </div>
-
-        <form onSubmit={handlePredict}>
-          <div className="input-grid">
-            {Object.entries(features).map(([name, range], index) => (
-              <div className="input-card" key={name}>
-                <div className="input-title">
-                  <label htmlFor={name}>
-                    <span className="input-number">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    {LABELS[name] || name}
-                  </label>
-
-                  {name !== "color" && (
-                    <span className="range-label">
-                      {range.min} – {range.max}
-                    </span>
-                  )}
-                </div>
-
-                {name === "color" ? (
-                  <div className="color-options">
-                    <button
-                      type="button"
-                      className={Number(values.color) === 0 ? "selected" : ""}
-                      onClick={() => handleChange("color", 0)}
-                    >
-                      <span className="color-circle red"></span>
-                      Red Wine
-                    </button>
-
-                    <button
-                      type="button"
-                      className={Number(values.color) === 1 ? "selected" : ""}
-                      onClick={() => handleChange("color", 1)}
-                    >
-                      <span className="color-circle white"></span>
-                      White Wine
-                    </button>
-                  </div>
-                ) : (
-                  <>
-                    <input
-                      id={name}
-                      className="number-input"
-                      type="number"
-                      step={range.step}
-                      min={range.min}
-                      max={range.max}
-                      value={values[name] ?? ""}
-                      onChange={(event) =>
-                        handleChange(name, event.target.value)
-                      }
-                      required
-                    />
-
-                    <input
-                      className="range-input"
-                      type="range"
-                      min={range.min}
-                      max={range.max}
-                      step={range.step}
-                      value={values[name] ?? range.min}
-                      onChange={(event) =>
-                        handleChange(name, event.target.value)
-                      }
-                    />
-                  </>
-                )}
+          <div className="form-card">
+            <div className="form-heading">
+              <div>
+                <span className="section-kicker">WINE ANALYSIS</span>
+                <h2>Enter Wine Details</h2>
+                <p>Provide the chemical measurements below.</p>
               </div>
-            ))}
-          </div>
-
-          {error && (
-            <div className="error-message">
-              <AlertCircle size={19} />
-              {error}
+              <div className="form-heading-icon">
+                <FlaskConical size={25} />
+              </div>
             </div>
-          )}
 
-          <div className="form-actions">
-            <button
-              type="button"
-              className="reset-button"
-              onClick={handleReset}
-            >
-              <RotateCcw size={17} />
-              Reset Values
-            </button>
+            <form onSubmit={handlePredict}>
+              <div className="wine-type-section">
+                <label className="field-label">WINE TYPE</label>
+                <div className="wine-type-options">
+                  <button
+                    type="button"
+                    className={`wine-type-button ${
+                      Number(values.color) === 0 ? "selected red-selected" : ""
+                    }`}
+                    onClick={() => updateValue("color", 0)}
+                  >
+                    <span className="wine-type-symbol red-wine" />
+                    Red Wine
+                    {Number(values.color) === 0 && <CheckCircle2 size={16} />}
+                  </button>
 
-            <button
-              type="submit"
-              className="predict-button"
-              disabled={predicting}
-            >
-              {predicting ? (
-                <>
-                  <LoaderCircle className="spin" size={19} />
-                  Predicting...
-                </>
-              ) : (
-                <>
-                  <FlaskConical size={19} />
-                  Predict Wine Quality
-                </>
+                  <button
+                    type="button"
+                    className={`wine-type-button ${
+                      Number(values.color) === 1
+                        ? "selected white-selected"
+                        : ""
+                    }`}
+                    onClick={() => updateValue("color", 1)}
+                  >
+                    <span className="wine-type-symbol white-wine" />
+                    White Wine
+                    {Number(values.color) === 1 && <CheckCircle2 size={16} />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="input-grid">
+                {Object.entries(featureInfo).map(([key, info], index) => {
+                  const range = features[key];
+
+                  if (!range || values[key] === undefined) return null;
+
+                  const Icon = info.icon;
+                  const minimum = Number(range.min);
+                  const maximum = Number(range.max);
+                  const step = key === "pH" ? 0.01 : Number(range.step || 0.01);
+
+                  return (
+                    <div className="input-card" key={key}>
+                      <div className="input-label-row">
+                        <label htmlFor={key}>
+                          <span className="input-icon"><Icon size={15} /></span>
+                          {info.label}
+                        </label>
+                        <span className="input-number">{index + 1}</span>
+                      </div>
+
+                      <p className="input-description">{info.description}</p>
+
+                      <input
+                        id={key}
+                        className="number-input"
+                        type="number"
+                        min={minimum}
+                        max={maximum}
+                        step={step}
+                        value={values[key]}
+                        onChange={(event) =>
+                          updateValue(key, event.target.value)
+                        }
+                        required
+                      />
+
+                      <input
+                        className="range-input"
+                        type="range"
+                        min={minimum}
+                        max={maximum}
+                        step={step}
+                        value={values[key]}
+                        onChange={(event) =>
+                          updateValue(key, event.target.value)
+                        }
+                        aria-label={`${info.label} slider`}
+                      />
+
+                      <div className="range-labels">
+                        <span>{formatRange(minimum)}</span>
+                        <span>{formatRange(maximum)}</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {error && (
+                <div className="message error-message">
+                  <AlertCircle size={18} />
+                  <span>{error}</span>
+                </div>
               )}
-            </button>
+
+              {result !== null && (
+                <div className="result-panel">
+                  <div className="result-icon">
+                    <Wine size={26} />
+                  </div>
+                  <div className="result-copy">
+                    <span className="section-kicker">PREDICTED WINE QUALITY</span>
+                    <strong>{Number(result).toFixed(2)} <small>/ 10</small></strong>
+                    <p>Estimated by your trained Random Forest model.</p>
+                  </div>
+                  <Sparkles className="result-sparkle" size={23} />
+                </div>
+              )}
+
+              <div className="form-actions">
+                <button
+                  className="reset-button"
+                  type="button"
+                  onClick={resetForm}
+                  disabled={predicting}
+                >
+                  <RotateCcw size={17} />
+                  Reset
+                </button>
+
+                <button
+                  className="predict-button"
+                  type="submit"
+                  disabled={predicting}
+                >
+                  {predicting ? (
+                    <>
+                      <LoaderCircle className="button-spinner" size={18} />
+                      Analyzing...
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles size={18} />
+                      Predict Quality
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+
+            <div className="card-footer">
+              <span><span className="footer-dot" /> Model connected through Flask API</span>
+              <span>WineSense AI</span>
+            </div>
           </div>
-        </form>
+        </section>
 
-        {result !== null && (
-          <section className="result-card">
-            <div className="result-icon">
-              <CheckCircle2 size={30} />
-            </div>
-
-            <div>
-              <span className="result-label">PREDICTION COMPLETE</span>
-              <h2>{result} / 10</h2>
-              <p>Estimated wine quality score</p>
-            </div>
-          </section>
-        )}
-
-        <p className="note">
-          Note: Predictions are estimates from the trained Random Forest
-          regression model and are limited by the dataset's training ranges.
-        </p>
-      </section>
-
-      <footer>
-        WineSense · Wine Quality Prediction · Machine Learning
-      </footer>
+        <footer className="page-footer">
+          <span>WINE SENSE · QUALITY INTELLIGENCE</span>
+          <span>Machine learning estimate · Not a laboratory measurement</span>
+        </footer>
+      </div>
     </main>
   );
 }
