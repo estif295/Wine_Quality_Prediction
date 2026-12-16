@@ -82,6 +82,11 @@ function App() {
   const [loadingFeatures, setLoadingFeatures] = useState(true);
   const [predicting, setPredicting] = useState(false);
 
+  // Wine type controls the website theme and background.
+  const isWhiteWine = Number(values.color) === 1;
+
+  const wineTheme = isWhiteWine ? "white-theme" : "red-theme";
+
   useEffect(() => {
     async function loadFeatures() {
       try {
@@ -124,6 +129,7 @@ function App() {
       ...previous,
       [key]: value,
     }));
+
     setResult(null);
     setError("");
   }
@@ -198,7 +204,7 @@ function App() {
   }
 
   return (
-    <main className="wine-page">
+    <main className={`wine-page ${wineTheme}`}>
       <div className="background-overlay" />
 
       <div className="ambient-light ambient-one" />
@@ -254,8 +260,12 @@ function App() {
             </p>
 
             <div className="hero-points">
-              <span><CheckCircle2 size={16} /> 12 Wine Features</span>
-              <span><CheckCircle2 size={16} /> Random Forest Model</span>
+              <span>
+                <CheckCircle2 size={16} /> 12 Wine Features
+              </span>
+              <span>
+                <CheckCircle2 size={16} /> Random Forest Model
+              </span>
             </div>
 
             <div className="hero-note">
@@ -271,6 +281,7 @@ function App() {
                 <h2>Enter Wine Details</h2>
                 <p>Provide the chemical measurements below.</p>
               </div>
+
               <div className="form-heading-icon">
                 <FlaskConical size={25} />
               </div>
@@ -279,31 +290,32 @@ function App() {
             <form onSubmit={handlePredict}>
               <div className="wine-type-section">
                 <label className="field-label">WINE TYPE</label>
+
                 <div className="wine-type-options">
                   <button
                     type="button"
                     className={`wine-type-button ${
-                      Number(values.color) === 0 ? "selected red-selected" : ""
+                      !isWhiteWine ? "selected red-selected" : ""
                     }`}
                     onClick={() => updateValue("color", 0)}
+                    aria-pressed={!isWhiteWine}
                   >
                     <span className="wine-type-symbol red-wine" />
                     Red Wine
-                    {Number(values.color) === 0 && <CheckCircle2 size={16} />}
+                    {!isWhiteWine && <CheckCircle2 size={16} />}
                   </button>
 
                   <button
                     type="button"
                     className={`wine-type-button ${
-                      Number(values.color) === 1
-                        ? "selected white-selected"
-                        : ""
+                      isWhiteWine ? "selected white-selected" : ""
                     }`}
                     onClick={() => updateValue("color", 1)}
+                    aria-pressed={isWhiteWine}
                   >
                     <span className="wine-type-symbol white-wine" />
                     White Wine
-                    {Number(values.color) === 1 && <CheckCircle2 size={16} />}
+                    {isWhiteWine && <CheckCircle2 size={16} />}
                   </button>
                 </div>
               </div>
@@ -317,19 +329,25 @@ function App() {
                   const Icon = info.icon;
                   const minimum = Number(range.min);
                   const maximum = Number(range.max);
-                  const step = key === "pH" ? 0.01 : Number(range.step || 0.01);
+                  const step =
+                    key === "pH" ? 0.01 : Number(range.step || 0.01);
 
                   return (
                     <div className="input-card" key={key}>
                       <div className="input-label-row">
                         <label htmlFor={key}>
-                          <span className="input-icon"><Icon size={15} /></span>
+                          <span className="input-icon">
+                            <Icon size={15} />
+                          </span>
                           {info.label}
                         </label>
+
                         <span className="input-number">{index + 1}</span>
                       </div>
 
-                      <p className="input-description">{info.description}</p>
+                      <p className="input-description">
+                        {info.description}
+                      </p>
 
                       <input
                         id={key}
@@ -379,11 +397,19 @@ function App() {
                   <div className="result-icon">
                     <Wine size={26} />
                   </div>
+
                   <div className="result-copy">
-                    <span className="section-kicker">PREDICTED WINE QUALITY</span>
-                    <strong>{Number(result).toFixed(2)} <small>/ 10</small></strong>
-                    <p>Estimated by your trained Random Forest model.</p>
+                    <span className="section-kicker">
+                      PREDICTED WINE QUALITY
+                    </span>
+                    <strong>
+                      {Number(result).toFixed(2)} <small>/ 10</small>
+                    </strong>
+                    <p>
+                      Estimated by your trained Random Forest model.
+                    </p>
                   </div>
+
                   <Sparkles className="result-sparkle" size={23} />
                 </div>
               )}
@@ -406,7 +432,10 @@ function App() {
                 >
                   {predicting ? (
                     <>
-                      <LoaderCircle className="button-spinner" size={18} />
+                      <LoaderCircle
+                        className="button-spinner"
+                        size={18}
+                      />
                       Analyzing...
                     </>
                   ) : (
@@ -420,7 +449,10 @@ function App() {
             </form>
 
             <div className="card-footer">
-              <span><span className="footer-dot" /> Model connected through Flask API</span>
+              <span>
+                <span className="footer-dot" /> Model connected through Flask
+                API
+              </span>
               <span>WineSense AI</span>
             </div>
           </div>
@@ -428,7 +460,9 @@ function App() {
 
         <footer className="page-footer">
           <span>WINE SENSE · QUALITY INTELLIGENCE</span>
-          <span>Machine learning estimate · Not a laboratory measurement</span>
+          <span>
+            Machine learning estimate · Not a laboratory measurement
+          </span>
         </footer>
       </div>
     </main>
